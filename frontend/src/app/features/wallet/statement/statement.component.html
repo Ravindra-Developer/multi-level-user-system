@@ -1,0 +1,108 @@
+<div class="statement animate-in">
+    <div class="header">
+        <div>
+            <h1>Balance Statement</h1>
+            <p>Complete transaction history</p>
+        </div>
+        <button mat-stroked-button routerLink="/wallet">
+            <mat-icon>arrow_back</mat-icon>
+            Back to Wallet
+        </button>
+    </div>
+
+    <mat-card class="summary-card">
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span class="label">Current Balance</span>
+                <span class="value balance">₹{{ summary()?.currentBalance | number:'1.2-2' }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Total Credits</span>
+                <span class="value credit">+₹{{ summary()?.totalCredits | number:'1.2-2' }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Total Debits</span>
+                <span class="value debit">-₹{{ summary()?.totalDebits | number:'1.2-2' }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Commission Earned</span>
+                <span class="value commission">₹{{ summary()?.totalCommissionEarned | number:'1.2-2' }}</span>
+            </div>
+        </div>
+    </mat-card>
+
+    @if (isLoading() && transactions().length === 0) {
+    <div class="loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>Loading transactions...</span>
+    </div>
+    } @else if (transactions().length === 0) {
+    <mat-card class="empty-state">
+        <mat-icon>receipt_long</mat-icon>
+        <h3>No transactions yet</h3>
+        <p>Your transaction history will appear here</p>
+    </mat-card>
+    } @else {
+    <mat-card class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Commission</th>
+                    <th>Balance After</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (txn of transactions(); track txn._id) {
+                @let currentUserId = authService.currentUser()?._id;
+                @let isReceiver = (typeof txn.receiverId === 'string' ? txn.receiverId : txn.receiverId._id) ===
+                currentUserId;
+                @let isSender = (typeof txn.senderId === 'string' ? txn.senderId : txn.senderId?._id) === currentUserId;
+
+                <tr>
+                    <td>
+                        <span class="badge"
+                            [class.badge-success]="(isReceiver && txn.type !== 'debit') || txn.type === 'self-recharge'"
+                            [class.badge-error]="isSender && (txn.type === 'transfer' || txn.type === 'debit')">
+                            <mat-icon>{{ getTransactionIcon(txn.type, isSender) }}</mat-icon>
+                            {{ (isSender && txn.type === 'transfer') ? 'Debit' : (isReceiver && txn.type === 'transfer'
+                            ? 'Credit' : txn.type) | titlecase }}
+                        </span>
+                    </td>
+                    <td>{{ txn.description }}</td>
+                    <td [class.credit]="isReceiver" [class.debit]="isSender">
+                        {{ isSender ? '-' : '+' }}₹{{ (isSender ? txn.totalAmount : txn.amount) | number:'1.2-2' }}
+                    </td>
+                    <td>
+                        @if (isSender && txn.commission > 0) {
+                        ₹{{ txn.commission | number:'1.2-2' }}
+                        } @else {
+                        -
+                        }
+                    </td>
+                    <td class="balance">
+                        ₹{{ (isSender ? txn.senderBalanceAfter : txn.receiverBalanceAfter) | number:'1.2-2' }}
+                    </td>
+                    <td>{{ txn.createdAt | date:'medium' }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (hasMore()) {
+        <div class="load-more">
+            <button mat-stroked-button (click)="loadMore()" [disabled]="isLoading()">
+                @if (isLoading()) {
+                <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                Load More
+                }
+            </button>
+        </div>
+        }
+    </mat-card>
+    }
+</div>

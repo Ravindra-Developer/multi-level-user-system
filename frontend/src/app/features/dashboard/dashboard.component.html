@@ -1,0 +1,85 @@
+<div class="dashboard animate-in">
+    <div class="header">
+        <h1>Welcome back, {{ authService.currentUser()?.username }}</h1>
+        <p>Here's your account overview</p>
+    </div>
+
+    <div class="stats-grid">
+        <mat-card class="stat-card balance-card">
+            <div class="stat-icon">
+                <mat-icon>account_balance_wallet</mat-icon>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Current Balance</span>
+                <span class="stat-value balance">₹{{ authService.currentUser()?.balance | number:'1.2-2' }}</span>
+            </div>
+            <button mat-stroked-button color="primary" routerLink="/wallet">
+                View Wallet
+            </button>
+        </mat-card>
+
+        <mat-card class="stat-card">
+            <div class="stat-icon level">
+                <mat-icon>layers</mat-icon>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">User Level</span>
+                <span class="stat-value">{{ authService.currentUser()?.role === 'admin' ? 'Admin' : 'Level ' +
+                    authService.currentUser()?.level }}</span>
+            </div>
+        </mat-card>
+
+        <mat-card class="stat-card">
+            <div class="stat-icon users">
+                <mat-icon>people</mat-icon>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Direct Users</span>
+                <span class="stat-value">{{ nextLevelCount() }}</span>
+            </div>
+            <button mat-stroked-button color="primary" routerLink="/users">
+                View Users
+            </button>
+        </mat-card>
+
+        <mat-card class="stat-card">
+            <div class="stat-icon downline">
+                <mat-icon>account_tree</mat-icon>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Total Downline</span>
+                <span class="stat-value">{{ totalDownline() }}</span>
+            </div>
+            <button mat-stroked-button color="primary" routerLink="/users/hierarchy">
+                View Hierarchy
+            </button>
+        </mat-card>
+    </div>
+
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="actions-grid">
+            <mat-card class="action-card" routerLink="/users/create">
+                <mat-icon>person_add</mat-icon>
+                <span>Create User</span>
+            </mat-card>
+
+            <mat-card class="action-card" routerLink="/wallet/transfer">
+                <mat-icon>send</mat-icon>
+                <span>Transfer Balance</span>
+            </mat-card>
+
+            <mat-card class="action-card" routerLink="/wallet/statement">
+                <mat-icon>receipt_long</mat-icon>
+                <span>View Statement</span>
+            </mat-card>
+
+            @if (authService.isAdmin()) {
+            <mat-card class="action-card admin" routerLink="/admin">
+                <mat-icon>admin_panel_settings</mat-icon>
+                <span>Admin Panel</span>
+            </mat-card>
+            }
+        </div>
+    </div>
+</div>

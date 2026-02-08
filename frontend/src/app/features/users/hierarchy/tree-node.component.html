@@ -1,0 +1,45 @@
+<div class="tree-node-wrapper">
+    <div class="node-box" [class.is-expanded]="isExpanded">
+        <mat-card class="user-card" [class.inactive]="!node.isActive" [class.has-children]="node.childCount > 0"
+            (click)="node.childCount > 0 ? toggleExpand() : null">
+
+            <div class="card-content">
+                <div class="user-header">
+                    <mat-icon class="status-icon">{{ node.childCount > 0 ? 'groups' : 'person' }}</mat-icon>
+                    <span class="username">{{ node.username }}</span>
+                </div>
+                <div class="stats">
+                    <span class="balance">₹{{ node.balance | number:'1.2-2' }}</span>
+                    <span class="count" *ngIf="node.childCount > 0">
+                        <mat-icon>account_tree</mat-icon>
+                        {{ node.childCount }}
+                    </span>
+                </div>
+            </div>
+
+            @if (node.loading) {
+            <div class="loading-overlay">
+                <mat-spinner diameter="20"></mat-spinner>
+            </div>
+            }
+        </mat-card>
+    </div>
+
+    @if (isExpanded && node.children && node.children.length > 0) {
+    <div class="children-wrapper">
+        <div class="vertical-line"></div>
+        <div class="children-row">
+            @for (child of node.children; track child._id; let first = $first; let last = $last) {
+            <div class="child-column">
+                <div class="horizontal-branch">
+                    <div class="branch-line" [class.first]="first" [class.last]="last"></div>
+                    <div class="vertical-stub"></div>
+                </div>
+                <app-tree-node [node]="child" (expand)="onChildExpand($event)">
+                </app-tree-node>
+            </div>
+            }
+        </div>
+    </div>
+    }
+</div>

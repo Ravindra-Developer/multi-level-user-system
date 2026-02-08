@@ -1,0 +1,170 @@
+<div class="admin animate-in">
+    <div class="header">
+        <div>
+            <h1>Admin Panel</h1>
+            <p>Manage all users and system balance</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <mat-card class="stat-card admin-card">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <div>
+                <span class="label">Your Balance</span>
+                <span class="value balance">₹{{ authService.currentUser()?.balance | number:'1.2-2' }}</span>
+            </div>
+        </mat-card>
+
+        <mat-card class="stat-card">
+            <mat-icon>people</mat-icon>
+            <div>
+                <span class="label">Total Users</span>
+                <span class="value">{{ stats()?.totalUsers || 0 }}</span>
+            </div>
+        </mat-card>
+
+        <mat-card class="stat-card">
+            <mat-icon>account_balance</mat-icon>
+            <div>
+                <span class="label">System Balance</span>
+                <span class="value">₹{{ stats()?.totalBalance | number:'1.2-2' }}</span>
+            </div>
+        </mat-card>
+
+        <mat-card class="stat-card">
+            <mat-icon>layers</mat-icon>
+            <div>
+                <span class="label">Max Level</span>
+                <span class="value">{{ stats()?.maxLevel || 0 }}</span>
+            </div>
+        </mat-card>
+    </div>
+
+    <mat-card class="main-card">
+        <mat-tab-group>
+            <mat-tab label="Level 1 Users">
+                @if (isLoading()) {
+                <div class="loading">
+                    <mat-spinner diameter="40"></mat-spinner>
+                </div>
+                } @else {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Level</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (user of nextLevelUsers(); track user._id) {
+                        <tr>
+                            <td>
+                                <strong>{{ user.username }}</strong>
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td><span class="badge badge-info">Level {{ user.level }}</span></td>
+                            <td class="balance-cell">₹{{ user.balance | number:'1.2-2' }}</td>
+                            <td>
+                                <span class="badge" [class.badge-success]="user.isActive"
+                                    [class.badge-error]="!user.isActive">
+                                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
+                            <td>
+                                <button mat-icon-button [matMenuTriggerFor]="menu">
+                                    <mat-icon>more_vert</mat-icon>
+                                </button>
+                                <mat-menu #menu="matMenu">
+                                    <button mat-menu-item (click)="viewDownline(user)">
+                                        <mat-icon>account_tree</mat-icon>
+                                        <span>View Downline</span>
+                                    </button>
+                                    <button mat-menu-item (click)="creditBalance(user)">
+                                        <mat-icon>add</mat-icon>
+                                        <span>Credit Balance</span>
+                                    </button>
+                                </mat-menu>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="6" class="empty-row">No users found</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+                }
+            </mat-tab>
+
+            <mat-tab label="All Users">
+                <div class="search-row">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Search users</mat-label>
+                        <input matInput [(ngModel)]="searchQuery" (keyup.enter)="searchUsers()">
+                    </mat-form-field>
+                    <button mat-raised-button color="primary" (click)="searchUsers()">Search</button>
+                </div>
+
+                @if (isLoading()) {
+                <div class="loading">
+                    <mat-spinner diameter="40"></mat-spinner>
+                </div>
+                } @else {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Level</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (user of allUsers(); track user._id) {
+                        <tr>
+                            <td><strong>{{ user.username }}</strong></td>
+                            <td>{{ user.email }}</td>
+                            <td><span class="badge badge-info">Level {{ user.level }}</span></td>
+                            <td class="balance-cell">₹{{ user.balance | number:'1.2-2' }}</td>
+                            <td>
+                                <span class="badge" [class.badge-success]="user.isActive"
+                                    [class.badge-error]="!user.isActive">
+                                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
+                            <td>{{ user.createdAt | date:'mediumDate' }}</td>
+                            <td>
+                                <button mat-icon-button [matMenuTriggerFor]="menu">
+                                    <mat-icon>more_vert</mat-icon>
+                                </button>
+                                <mat-menu #menu="matMenu">
+                                    <button mat-menu-item (click)="creditBalance(user)">
+                                        <mat-icon>add</mat-icon>
+                                        <span>Credit Balance</span>
+                                    </button>
+                                </mat-menu>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="7" class="empty-row">No users found</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="load-more" *ngIf="allUsers().length > 0">
+                    <button mat-stroked-button (click)="loadMoreUsers()">Load More</button>
+                </div>
+                }
+            </mat-tab>
+        </mat-tab-group>
+    </mat-card>
+</div>

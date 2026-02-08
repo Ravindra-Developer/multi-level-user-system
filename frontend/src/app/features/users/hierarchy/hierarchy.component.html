@@ -1,0 +1,40 @@
+<div class="hierarchy animate-in">
+    <div class="header">
+        <div>
+            <h1>User Hierarchy</h1>
+            <p>View your network structure (graph view)</p>
+        </div>
+        <button mat-stroked-button (click)="loadHierarchy()">
+            <mat-icon>refresh</mat-icon>
+            Refresh
+        </button>
+    </div>
+
+    <div class="stats-row">
+        <mat-card class="stat-card">
+            <mat-icon>people</mat-icon>
+            <div>
+                <span class="value">{{ totalCount() }}</span>
+                <span class="label">Total System Users</span>
+            </div>
+        </mat-card>
+    </div>
+
+    @if (isLoading()) {
+    <div class="loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>Loading initial data...</span>
+    </div>
+    } @else if (downline().length === 0) {
+    <mat-card class="empty-state">
+        <mat-icon>account_tree</mat-icon>
+        <h3>No users in your network</h3>
+        <p>Create users to see them appear here</p>
+    </mat-card>
+    } @else {
+    <div class="graph-container">
+        <app-tree-graph [rootNodes]="downline()" (nodeExpand)="onNodeExpand($event)">
+        </app-tree-graph>
+    </div>
+    }
+</div>

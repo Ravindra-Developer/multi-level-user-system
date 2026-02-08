@@ -1,0 +1,86 @@
+<div class="users-list animate-in">
+    <div class="header">
+        <div>
+            <h1>My Users</h1>
+            <p>Manage your direct (next-level) users</p>
+        </div>
+        <button mat-raised-button color="primary" routerLink="/users/create">
+            <mat-icon>person_add</mat-icon>
+            <span>Create User</span>
+        </button>
+    </div>
+
+    @if (isLoading()) {
+    <div class="loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>Loading users...</span>
+    </div>
+    } @else if (users().length === 0) {
+    <mat-card class="empty-state">
+        <mat-icon>people_outline</mat-icon>
+        <h3>No users yet</h3>
+        <p>Create your first user to get started</p>
+        <button mat-raised-button color="primary" routerLink="/users/create">
+            Create User
+        </button>
+    </mat-card>
+    } @else {
+    <mat-card class="users-table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Level</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (user of users(); track user._id) {
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <mat-icon>person</mat-icon>
+                            <strong>{{ user.username }}</strong>
+                        </div>
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span class="badge badge-info">Level {{ user.level }}</span>
+                    </td>
+                    <td class="balance-cell">₹{{ user.balance | number:'1.2-2' }}</td>
+                    <td>
+                        <span class="badge" [class.badge-success]="user.isActive" [class.badge-error]="!user.isActive">
+                            {{ user.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                    </td>
+                    <td>{{ user.createdAt | date:'mediumDate' }}</td>
+                    <td>
+                        <button mat-icon-button [matMenuTriggerFor]="menu">
+                            <mat-icon>more_vert</mat-icon>
+                        </button>
+                        <mat-menu #menu="matMenu">
+                            <button mat-menu-item routerLink="/wallet/transfer" [queryParams]="{userId: user._id}">
+                                <mat-icon>send</mat-icon>
+                                <span>Transfer Balance</span>
+                            </button>
+                            <button mat-menu-item (click)="changePassword(user)">
+                                <mat-icon>lock_reset</mat-icon>
+                                <span>Change Password</span>
+                            </button>
+                            <button mat-menu-item (click)="toggleStatus(user)">
+                                <mat-icon>{{ user.isActive ? 'block' : 'check_circle' }}</mat-icon>
+                                <span>{{ user.isActive ? 'Deactivate' : 'Activate' }}</span>
+                            </button>
+                        </mat-menu>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </mat-card>
+    }
+</div>

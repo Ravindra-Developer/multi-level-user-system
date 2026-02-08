@@ -1,0 +1,23 @@
+.tree-viewport {
+    width: 100%;
+    overflow: auto;
+    padding: 40px;
+    background: #fafafa;
+    border-radius: 12px;
+    min-height: 600px;
+    max-height: 80vh;
+    display: block;
+    /* Changed from flex to block to better support scrolling */
+}
+
+.tree-canvas {
+    display: flex;
+    flex-direction: row;
+    /* Horizontal layout for direct downlines */
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px;
+    min-width: max-content;
+    /* Ensure canvas expands to fit all children */
+    padding-bottom: 40px;
+}

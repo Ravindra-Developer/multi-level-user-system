@@ -1,0 +1,94 @@
+<div class="app-container">
+    @if (authService.isAuthenticated()) {
+    <mat-toolbar class="toolbar" color="primary">
+        <button mat-icon-button (click)="sidenav.toggle()">
+            <mat-icon>menu</mat-icon>
+        </button>
+        <span class="logo">MLUMS</span>
+        <span class="spacer"></span>
+
+        <span class="balance-display">
+            <mat-icon>account_balance_wallet</mat-icon>
+            ₹{{ authService.currentUser()?.balance | number:'1.2-2' }}
+        </span>
+
+        <button mat-icon-button [matMenuTriggerFor]="userMenu">
+            <mat-icon>account_circle</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+            <div class="user-info">
+                <strong>{{ authService.currentUser()?.username }}</strong>
+                <small>{{ authService.currentUser()?.role | titlecase }}</small>
+            </div>
+            <mat-divider></mat-divider>
+            <button mat-menu-item routerLink="/dashboard">
+                <mat-icon>dashboard</mat-icon>
+                <span>Dashboard</span>
+            </button>
+            <button mat-menu-item (click)="logout()">
+                <mat-icon>logout</mat-icon>
+                <span>Logout</span>
+            </button>
+        </mat-menu>
+    </mat-toolbar>
+
+    <mat-sidenav-container class="sidenav-container">
+        <mat-sidenav #sidenav mode="side" [opened]="true" class="sidenav">
+            <mat-nav-list>
+                <a mat-list-item routerLink="/dashboard" routerLinkActive="active">
+                    <mat-icon matListItemIcon>dashboard</mat-icon>
+                    <span matListItemTitle>Dashboard</span>
+                </a>
+
+                <a mat-list-item routerLink="/users" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{exact: true}">
+                    <mat-icon matListItemIcon>people</mat-icon>
+                    <span matListItemTitle>Users List</span>
+                </a>
+
+                <a mat-list-item routerLink="/users/create" routerLinkActive="active">
+                    <mat-icon matListItemIcon>person_add</mat-icon>
+                    <span matListItemTitle>Create User</span>
+                </a>
+
+                <a mat-list-item routerLink="/users/hierarchy" routerLinkActive="active">
+                    <mat-icon matListItemIcon>account_tree</mat-icon>
+                    <span matListItemTitle>Hierarchy</span>
+                </a>
+
+                <mat-divider></mat-divider>
+
+                <a mat-list-item routerLink="/wallet" routerLinkActive="active">
+                    <mat-icon matListItemIcon>wallet</mat-icon>
+                    <span matListItemTitle>Wallet</span>
+                </a>
+
+                <a mat-list-item routerLink="/wallet/transfer" routerLinkActive="active">
+                    <mat-icon matListItemIcon>send</mat-icon>
+                    <span matListItemTitle>Transfer</span>
+                </a>
+
+                <a mat-list-item routerLink="/wallet/statement" routerLinkActive="active">
+                    <mat-icon matListItemIcon>receipt_long</mat-icon>
+                    <span matListItemTitle>Statement</span>
+                </a>
+
+                @if (authService.isAdmin()) {
+                <mat-divider></mat-divider>
+                <a mat-list-item routerLink="/admin" routerLinkActive="active">
+                    <mat-icon matListItemIcon>admin_panel_settings</mat-icon>
+                    <span matListItemTitle>Admin Panel</span>
+                </a>
+                }
+            </mat-nav-list>
+        </mat-sidenav>
+
+        <mat-sidenav-content class="content">
+            <router-outlet></router-outlet>
+        </mat-sidenav-content>
+    </mat-sidenav-container>
+    } @else {
+    <router-outlet></router-outlet>
+    }
+</div>

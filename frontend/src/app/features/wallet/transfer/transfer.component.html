@@ -1,0 +1,138 @@
+<div class="transfer animate-in">
+    <div class="header">
+        <h1>{{ isRecharge() ? 'Self Recharge' : 'Transfer Balance' }}</h1>
+        <p>{{ isRecharge() ? 'Add balance to your account' : (authService.currentUser()?.role === 'admin' ? 'Send
+            balance to any system user' : 'Send balance to your next-level users') }}</p>
+    </div>
+
+    <div class="content-grid">
+        <mat-card class="form-card">
+            <form (ngSubmit)="onSubmit()">
+                @if (errorMessage()) {
+                <div class="alert alert-error">
+                    <mat-icon>error</mat-icon>
+                    {{ errorMessage() }}
+                </div>
+                }
+
+                @if (successMessage()) {
+                <div class="alert alert-success">
+                    <mat-icon>check_circle</mat-icon>
+                    {{ successMessage() }}
+                </div>
+                }
+
+                @if (!isRecharge()) {
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Select User</mat-label>
+                    <input type="text" placeholder="Type to search user..." aria-label="User" matInput
+                        [formControl]="userSearchControl" [matAutocomplete]="auto">
+                    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayUser"
+                        (optionSelected)="onUserSelected($event)">
+                        @for (user of filteredUsers(); track user._id) {
+                        <mat-option [value]="user">
+                            <div class="user-option">
+                                <span class="username">{{ user.username }}</span>
+                                <span class="user-details">
+                                    <span class="badge">L{{ user.level }}</span>
+                                    <span class="balance">₹{{ user.balance | number:'1.2-2' }}</span>
+                                </span>
+                            </div>
+                        </mat-option>
+                        }
+                    </mat-autocomplete>
+                    <mat-icon matPrefix>person</mat-icon>
+                </mat-form-field>
+                }
+
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Amount (₹)</mat-label>
+                    <input matInput type="number" [(ngModel)]="amount" name="amount" required min="1"
+                        (ngModelChange)="onAmountChange()">
+                    <mat-icon matPrefix>currency_rupee</mat-icon>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Description (Optional)</mat-label>
+                    <input matInput type="text" [(ngModel)]="description" name="description" maxlength="200">
+                    <mat-icon matPrefix>description</mat-icon>
+                </mat-form-field>
+
+                <div class="form-actions">
+                    <button mat-button type="button" routerLink="/wallet">Cancel</button>
+                    <button mat-raised-button color="primary" type="submit"
+                        [disabled]="isLoading() || (!isRecharge() && !selectedUserId) || !amount">
+                        @if (isLoading()) {
+                        <mat-spinner diameter="20"></mat-spinner>
+                        } @else {
+                        {{ isRecharge() ? 'Recharge' : 'Transfer' }}
+                        }
+                    </button>
+                </div>
+            </form>
+        </mat-card>
+
+        <mat-card class="preview-card">
+            <h3>{{ isRecharge() ? 'Recharge Preview' : 'Transfer Preview' }}</h3>
+
+            @if (preview()) {
+            <div class="preview-row">
+                <span class="label">Deducted From</span>
+                <span class="value">{{ preview()!.payerName || 'Your Balance' }}</span>
+            </div>
+
+            <div class="preview-row">
+                <span class="label">Balance Available</span>
+                <span class="value">₹{{ preview()!.senderBalance | number:'1.2-2' }}</span>
+            </div>
+            } @else {
+            <div class="preview-row">
+                <span class="label">Your Balance</span>
+                <span class="value">₹{{ authService.currentUser()?.balance | number:'1.2-2' }}</span>
+            </div>
+            }
+
+            @if (!isRecharge() && preview()) {
+            <div class="preview-row">
+                <span class="label">Transfer Amount</span>
+                <span class="value">₹{{ preview()!.amount | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="preview-row commission">
+                <span class="label">Commission (1%)</span>
+                <span class="value">₹{{ preview()!.commission | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="preview-row total">
+                <span class="label">Total Deduction</span>
+                <span class="value">₹{{ preview()!.totalDeduction | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="preview-row receiver">
+                <span class="label">{{ preview()!.receiverUsername }} Receives</span>
+                <span class="value success">₹{{ preview()!.amount | number:'1.2-2' }}</span>
+            </div>
+
+            @if (!preview()!.sufficientBalance) {
+            <div class="alert alert-warning">
+                <mat-icon>warning</mat-icon>
+                Insufficient balance
+            </div>
+            }
+            }
+
+            @if (isRecharge() && amount) {
+            <div class="preview-row">
+                <span class="label">Recharge Amount</span>
+                <span class="value success">+₹{{ amount | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="preview-row total">
+                <span class="label">New Balance</span>
+                <span class="value success">₹{{ (authService.currentUser()?.balance || 0) + amount | number:'1.2-2'
+                    }}</span>
+            </div>
+            }
+        </mat-card>
+    </div>
+</div>

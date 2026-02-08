@@ -1,0 +1,66 @@
+<div class="login-container">
+    <mat-card class="login-card animate-in">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <mat-icon>account_tree</mat-icon>
+            </div>
+            <h1>MLUMS</h1>
+            <p>Multi-Level User Management System</p>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="login-form">
+            @if (errorMessage()) {
+            <div class="alert alert-error">
+                <mat-icon>error</mat-icon>
+                {{ errorMessage() }}
+            </div>
+            }
+
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Username</mat-label>
+                <input matInput type="text" [(ngModel)]="username" name="username" required autocomplete="username">
+                <mat-icon matPrefix>person</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Password</mat-label>
+                <input matInput [type]="showPassword() ? 'text' : 'password'" [(ngModel)]="password" name="password"
+                    required autocomplete="current-password">
+                <mat-icon matPrefix>lock</mat-icon>
+                <button type="button" mat-icon-button matSuffix (click)="showPassword.set(!showPassword())">
+                    <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+            </mat-form-field>
+
+            <div class="captcha-container">
+                <div id="hcaptcha" class="h-captcha" [attr.data-sitekey]="hCaptchaSiteKey"
+                    data-callback="onCaptchaSuccess" data-expired-callback="onCaptchaExpired">
+                </div>
+                @if (captchaVerified()) {
+                <div class="captcha-status success">
+                    <mat-icon>check_circle</mat-icon>
+                    CAPTCHA verified
+                </div>
+                }
+                @if (captchaExpired()) {
+                <div class="captcha-status warning">
+                    <mat-icon>warning</mat-icon>
+                    CAPTCHA expired, please verify again
+                </div>
+                }
+            </div>
+
+            <button mat-raised-button color="primary" type="submit" class="login-button"
+                [disabled]="isLoading() || !captchaVerified()">
+                @if (isLoading()) {
+                <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                <ng-container>
+                    <mat-icon>login</mat-icon>
+                    Sign In
+                </ng-container>
+                }
+            </button>
+        </form>
+    </mat-card>
+</div>

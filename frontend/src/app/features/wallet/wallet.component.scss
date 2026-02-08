@@ -1,0 +1,225 @@
+.wallet {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 24px;
+
+    h1 {
+        margin-bottom: 4px;
+    }
+
+    p {
+        color: #666;
+        margin: 0;
+    }
+}
+
+.balance-card {
+    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    color: white;
+    padding: 32px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+}
+
+.balance-content {
+    text-align: center;
+    margin-bottom: 24px;
+
+    .label {
+        display: block;
+        opacity: 0.8;
+        margin-bottom: 8px;
+    }
+}
+
+.balance-large {
+    font-size: 3rem;
+    font-weight: 700;
+
+    .currency {
+        font-size: 1.5rem;
+        margin-right: 4px;
+    }
+}
+
+.balance-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+
+    button {
+        height: 44px;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 8px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        color: white;
+        border-color: rgba(255, 255, 255, 0.4);
+
+        mat-icon {
+            margin: 0;
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        &.mat-mdc-raised-button {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+    }
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.summary-card {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-radius: 12px;
+
+    mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+
+        &.credit {
+            color: #2e7d32;
+        }
+
+        &.debit {
+            color: #c62828;
+        }
+
+        &.commission {
+            color: #7b1fa2;
+        }
+
+        &.paid {
+            color: #ef6c00;
+        }
+    }
+
+    .label {
+        display: block;
+        font-size: 0.875rem;
+        color: #666;
+    }
+
+    .value {
+        font-size: 1.25rem;
+        font-weight: 600;
+
+        &.credit {
+            color: #2e7d32;
+        }
+
+        &.debit {
+            color: #c62828;
+        }
+
+        &.commission {
+            color: #7b1fa2;
+        }
+
+        &.paid {
+            color: #ef6c00;
+        }
+    }
+}
+
+.recent-card {
+    padding: 24px;
+    border-radius: 12px;
+
+    h3 {
+        margin-bottom: 16px;
+    }
+}
+
+.loading,
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px;
+    color: #666;
+
+    mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        color: #ccc;
+        margin-bottom: 8px;
+    }
+}
+
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+
+    &:hover {
+        background: #f5f5f5;
+    }
+
+    &.credit mat-icon {
+        color: #2e7d32;
+    }
+
+    &.debit mat-icon {
+        color: #c62828;
+    }
+
+    .txn-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+
+        .date {
+            font-size: 0.75rem;
+            color: #666;
+        }
+    }
+
+    .amount {
+        font-weight: 600;
+
+        &.credit {
+            color: #2e7d32;
+        }
+
+        &.debit {
+            color: #c62828;
+        }
+    }
+}
+
+.view-all {
+    width: 100%;
+    margin-top: 16px;
+}

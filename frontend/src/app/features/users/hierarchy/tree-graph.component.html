@@ -1,0 +1,10 @@
+<div class="tree-viewport">
+    <div class="tree-canvas">
+        @if (rootNodes.length > 0) {
+        @for (node of rootNodes; track node._id) {
+        <app-tree-node [node]="node" (expand)="onNodeExpand($event)">
+        </app-tree-node>
+        }
+        }
+    </div>
+</div>
